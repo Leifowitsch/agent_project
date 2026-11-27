@@ -1,57 +1,71 @@
-# AI Agent Project
+# Python Agent · Tool Calling
 
-A small Python project for experimenting with LLM-based agents, tool calling and basic project-file interaction.
+A small learning project exploring how an LLM can work with predefined Python tools: inspect a directory, read and write files, and run Python code.
 
-The goal of this project was to understand how an AI agent can use predefined functions to inspect, read, modify and run files inside a project folder. It is not meant to be a production-ready coding agent, but a learning project for API integration, tool execution and structured Python development.
+Built to understand the agent loop, API integration and the boundary between model responses and executable functions. This is an experiment, not a production coding agent.
 
-## What it does
+## How it works
 
-The agent can work with a limited set of tools, such as:
+1. A prompt is sent to Gemini through the Google GenAI SDK.
+2. The model can request one of four tools.
+3. `call_function.py` dispatches the request with `./calculator` as the working directory.
+4. Tool results are passed back to the model. The loop is limited to 20 iterations.
 
-- listing files and directories
-- reading file contents
-- writing or modifying files
-- running Python files
-- using function calls to decide which tool should be executed
+The configured model is `gemini-2.5-flash`. Running the agent requires a Gemini API key and may incur API charges.
 
-The project is built around the idea that the language model should not directly access the system. Instead, it can only call specific Python functions that are defined in the project.
+## Run locally
 
-## Why I built it
+Requirements: **Python 3.13+**, **uv**, and a Gemini API key.
 
-I built this project to better understand how AI coding agents work on a basic level.
+```bash
+git clone https://github.com/Leifowitsch/agent_project.git
+cd agent_project
+uv sync
+```
 
-While using tools like ChatGPT or Codex, I wanted to learn what happens behind the scenes: how prompts are structured, how function calls are handled, how tool outputs are passed back to the model, and how a project can be organized so that this process stays understandable.
+Create a local `.env` file in the repository root:
 
-## Tech stack
+```dotenv
+GEMINI_API_KEY=your_api_key
+```
 
-- Python 3
-- Google GenAI / Gemini API
-- `uv`
-- `pyproject.toml`
-- `.env` configuration
-- `pytest`
-- Git / GitHub
+Keep your real key out of version control. Then run:
 
-## Main concepts
+```bash
+uv run python main.py "List the files in the project."
+uv run python main.py "Explain how the calculator works." --verbose
+```
 
-This project helped me practice:
+Tools can write files and execute Python. Use a disposable local checkout with sample data; the working-directory convention is not an operating-system sandbox.
 
-- API integration with an LLM provider
-- function calling / tool calling
-- separating configuration from project logic
-- reading and writing files safely through controlled functions
-- basic test structure with `pytest`
-- organizing a Python project across multiple files
+## Tool checks
+
+The files in `tests/` are manual smoke-check scripts that print results, rather than an assertion-based pytest suite. From the repository root, for example:
+
+```bash
+uv run python -m tests.test_get_files_info
+uv run python -m tests.test_get_file_content
+```
+
+The write-file and run-Python scripts also modify or execute files in the calculator sample. Inspect them before running.
 
 ## Project structure
 
-The project is organized into separate modules for configuration, function execution and agent logic. The exact structure may change while I continue improving the project.
-
 ```text
 agent_project/
-├── main.py
-├── config/
-├── functions/
-├── tests/
+├── main.py                 # CLI and model/tool loop
+├── config.py               # System prompt and read limit
+├── call_function.py        # Tool dispatch
+├── functions/              # File and Python execution tools
+├── calculator/             # Sample working directory
+├── tests/                  # Manual tool checks
 ├── pyproject.toml
-└── README.md
+└── uv.lock
+```
+
+## What I practiced
+
+- LLM API integration and tool schemas
+- Passing tool results back into the model conversation
+- Separating configuration, dispatch and file operations
+- Python project structure and dependency management with uv
